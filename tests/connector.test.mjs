@@ -64,3 +64,12 @@ test('rejects duplicate tools, insecure credentials and nonloopback endpoints',a
  await assert.rejects(()=>f.call('fpl_visual_list_projects'),/仅所有者/);
  assert.throws(()=>apply(f.ctx,{endpoint:'https://example.com'}),/127.0.0.1/);
 });
+test('private connection locator supports desktop ports without Core integration',async t=>{
+ const f=await fixture(t);f.stop();
+ const connectionFile=f.credentialFile+'.locator';
+ await writeFile(connectionFile,JSON.stringify({endpoint:f.options.endpoint,credentialFile:f.credentialFile}),{mode:0o600});
+ apply({...f.ctx,dshCore:undefined},{connectionFile,bindingDirectory:f.options.bindingDirectory});
+ assert.equal((await f.call('fpl_visual_list_projects')).items[0].id,'p1');
+ f.stop();await chmod(connectionFile,0o644);
+ assert.throws(()=>apply(f.ctx,{connectionFile}),/仅所有者/);
+});

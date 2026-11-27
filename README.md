@@ -4,8 +4,8 @@ An experimental DeepSeek Harness connector for a running local Visual Workshop. 
 
 ## Requirements
 
-- macOS, Node.js 22+, DeepSeek Harness **0.2.2-rc.1**.
-- FPL Core's DSH plugin **0.5.0**, installed separately and providing `dshCore`. This package does not download or start Core.
+- macOS, Node.js 22+, DeepSeek Harness **0.2.2-rc.1 or 0.2.2-rc.5**.
+- Visual Workshop uses its configured Core execution runtime. The separate FPL Core DSH plugin is optional: when loaded, it adds the workshop to its application directory; native tools work without it.
 - A running Visual Workshop containing the agent output-preview endpoint described in [the provider contract](docs/provider-preview.md). Use Visual Workshop commit `4dc27f4` or later; unmodified 0.3.0 does not include that endpoint.
 - The existing workshop account and private `plugin.json` credential. No account or token is included in this repository.
 
@@ -13,7 +13,7 @@ An experimental DeepSeek Harness connector for a running local Visual Workshop. 
 
 Build with `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm pack`. Install the resulting tarball through Harness plugin management. Disable the previous `@dsh-plugin-fpl/dsh-visual-workshop` connector before enabling this package; duplicate tool registration is rejected.
 
-Configure `endpoint` (default `http://127.0.0.1:9360`) and, when needed, `credentialFile` pointing to the workshop's owner-readable `plugin.json`. Without an explicit file the connector uses the existing FPL unified-storage locator. Only HTTP loopback endpoints are accepted. Start the workshop before calling its tools.
+Configure `endpoint` (fallback `http://127.0.0.1:9360`) and, when needed, `credentialFile` pointing to the workshop's owner-readable `plugin.json`. Without an explicit file the connector uses the existing FPL unified-storage locator. Only HTTP loopback endpoints are accepted. Start the workshop before calling its tools.
 
 The connector never installs, starts, or stops the workshop. Disabling it leaves the application and its tasks running. Project/task bindings are stored in a private connector directory, keyed by Harness session and credential identity; `bindingDirectory` overrides this location. Credential rotation requires rebinding.
 
@@ -32,4 +32,14 @@ The bundled Skill teaches this workflow. `fpl_visual_binding` restores retained 
 
 Run `pnpm typecheck`, `pnpm test`, and `pnpm pack`. Tests require permission to bind a temporary loopback socket. To refresh generated tool schemas, run `pnpm contracts:sync -- /absolute/path/to/visual-workshop`; this reads only provider-owned HTTP contracts and curated tool declarations. Runtime operation never depends on that checkout.
 
-See [acceptance evidence and limitations](docs/acceptance.md). Core is a required runtime service rather than an npm dependency because its package is not currently available in the public npm registry. Source is publicly inspectable; no open-source license grant is made by this initial repository.
+See [acceptance evidence and limitations](docs/acceptance.md). The optional Core application-directory integration uses the runtime service, without an npm dependency. Source is publicly inspectable; no open-source license grant is made by this initial repository.
+
+## Connect an already running desktop workshop
+
+With a current Visual Workshop checkout, export its existing plugin credential without restarting or reinitializing data:
+
+```sh
+PYTHONPATH=python .runtime/venv/bin/python -m fpl_visual.cli connect-agent --state-root /path/to/existing-state --port 19660 --output /private/path/plugin.json
+```
+
+Then in this connector checkout run `pnpm configure -- --endpoint http://127.0.0.1:19660 --credential-file /private/path/plugin.json` before enabling the plugin. The command verifies authentication and stores only an endpoint and credential-file locator in `~/Library/Application Support/DSH-FPL-Runtime/connectors/visual-connection.json` with owner-only permissions. Explicit plugin configuration takes precedence; no machine paths or credentials are baked into the tarball. `connectionFile` can override the locator path.

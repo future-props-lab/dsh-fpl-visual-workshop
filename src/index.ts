@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import { WorkshopClient, type Config as Options } from './client.js';
 import { Bindings } from './bindings.js';
 export const name = 'dsh-fpl-visual-workshop';
-export const inject = ['dshCore', 'tools', 'attachments'];
+export const inject = ['tools', 'attachments'];
 export const Config = Schema.object({
-  endpoint: Schema.string().default('http://127.0.0.1:9360').description('已启动的本地视觉工坊地址'),
+  endpoint: Schema.string().description('本地工坊地址；留空使用连接设置或 9360'),
   credentialFile: Schema.string().description('工坊 plugin.json；留空使用统一存储登记'),
+  connectionFile: Schema.string().description('本地连接设置文件；通常留空'),
   bindingDirectory: Schema.string().description('会话项目绑定保存目录；通常留空'),
 });
 const specs = JSON.parse(readFileSync(new URL('./tools.json', import.meta.url), 'utf8'));
@@ -87,7 +88,8 @@ export function apply(ctx: any, options: Options = {}) {
     const attachment = await ctx.attachments.saveImage({data,mediaType:'image/jpeg',name:args.output_id + '.jpg'});
     return {...path,preview_attachment:attachment,open_url:new URL('/apps/visual-workshop/projects/' + encodeURIComponent(binding.project_id) + '/canvas',client.endpoint).href};
   });
-  ctx.effect(() => ctx.dshCore.registerApplication({id:'visual-workshop',name:'视觉创作工坊',tools:[],dashboard:{category:'visual',description:'连接本地工坊进行视觉创作',package_name:'@dsh-plugin-fpl/dsh-fpl-visual-workshop',version:'0.1.0',icon:'image',url:new URL('/apps/visual-workshop',client.endpoint).href}}));
+  const dashboard = ctx.inject(['dshCore'], (scope: any) => scope.effect(() => scope.dshCore.registerApplication({id:'visual-workshop',name:'视觉创作工坊',tools:[],dashboard:{category:'visual',description:'连接本地工坊进行视觉创作',package_name:'@dsh-plugin-fpl/dsh-fpl-visual-workshop',version:'0.1.1',icon:'image',url:new URL('/apps/visual-workshop',client.endpoint).href}})));
+  ctx.effect(() => () => dashboard.dispose());
   const skill = ctx.inject(['skills'], (scope: any) => scope.effect(() => scope.skills.register({name:'fpl-visual-workshop',description:'连接工坊、生成图片、查看候选并写回画布',source:'bundled',provider:name,content:readFileSync(new URL('./workflow.md',import.meta.url),'utf8')})));
   ctx.effect(() => () => skill.dispose());
 }

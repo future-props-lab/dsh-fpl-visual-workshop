@@ -1,0 +1,21 @@
+/** Save only endpoint + credential-file locator; never copy the credential into a profile. */
+import { readFile, mkdir, writeFile, rename, lstat } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+const cliArgs=process.argv.slice(2); if(cliArgs[0]==='--') cliArgs.shift();
+const {values}=parseArgs({args:cliArgs,options:{endpoint:{type:'string'},'credential-file':{type:'string'}}});
+if (!values.endpoint || !values['credential-file']) throw Error('Use --endpoint and --credential-file');
+const url=new URL(values.endpoint);
+if(url.protocol!=='http:' || url.hostname!=='127.0.0.1' || url.pathname!=='/' || url.search || url.hash || url.username || url.password)throw Error('Only loopback HTTP workshop URLs are accepted');
+const credentialFile=resolve(values['credential-file']),stat=await lstat(credentialFile);
+if(!stat.isFile() || stat.isSymbolicLink() || stat.mode & 0o077)throw Error('Credential file must be owner-readable only');
+const credential=JSON.parse(await readFile(credentialFile,'utf8'));
+if(credential.endpoint!==url.origin || typeof credential.token!=='string')throw Error('Credential endpoint mismatch');
+const response=await fetch(new URL('/v1/visual-workshop/projects',url),{headers:{Authorization:'Bearer '+credential.token},signal:AbortSignal.timeout(10000),redirect:'error'});
+if(!response.ok)throw Error('Workshop authorization failed: '+response.status);
+const directory=join(homedir(),'Library/Application Support/DSH-FPL-Runtime/connectors');
+await mkdir(directory,{recursive:true,mode:0o700});
+const file=join(directory,'visual-connection.json'),temp=file+'.'+process.pid;
+await writeFile(temp,JSON.stringify({endpoint:url.origin,credentialFile}),{mode:0o600,flag:'wx'});await rename(temp,file);
+console.log('Visual Workshop connection verified and saved.');

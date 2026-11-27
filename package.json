@@ -1,6 +1,6 @@
 {
   "name": "@dsh-plugin-fpl/dsh-fpl-visual-workshop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Harness agent connector for a running local FPL Visual Workshop",
   "type": "module",
   "main": "lib/index.js",
@@ -11,14 +11,16 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
-    "docs"
+    "docs",
+    "scripts/configure.mjs"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "pnpm build && node --test tests/*.test.mjs",
     "contracts:sync": "node scripts/sync-contracts.mjs",
-    "prepack": "pnpm build"
+    "prepack": "pnpm build",
+    "configure": "node scripts/configure.mjs"
   },
   "dsh": {
     "bundle": {
@@ -27,7 +29,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": "0.2.2-rc.1"
+    "dsh": "0.2.2-rc.1 || 0.2.2-rc.5"
   },
   "os": [
     "darwin"
@@ -37,7 +39,7 @@
     "url": "https://github.com/future-props-lab/dsh-fpl-visual-workshop.git"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.1 || 0.2.2-rc.5",
     "@deepseek-ai/schemastery": "~3.18.5"
   },
   "dependencies": {

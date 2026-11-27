@@ -1,12 +1,23 @@
+import { readFileSync, lstatSync } from 'node:fs';
 import { readFile, lstat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve, relative } from 'node:path';
 import { createHash } from 'node:crypto';
-export interface Config { endpoint?: string; credentialFile?: string; bindingDirectory?: string }
+export interface Config { endpoint?: string; credentialFile?: string; bindingDirectory?: string; connectionFile?: string }
 export class WorkshopClient {
   readonly endpoint: URL;
   constructor(readonly config: Config) {
-    this.endpoint = new URL(config.endpoint || 'http://127.0.0.1:9360');
+    if (!config.endpoint || !config.credentialFile) {
+      const receipt = config.connectionFile || join(homedir(), 'Library/Application Support/DSH-FPL-Runtime/connectors/visual-connection.json');
+      try {
+        const stat = lstatSync(receipt);
+        if (!stat.isFile() || stat.isSymbolicLink() || stat.mode & 0o077) throw new Error('连接设置必须仅所有者可读');
+        const saved = JSON.parse(readFileSync(receipt,'utf8'));
+        if (typeof saved.endpoint !== 'string' || typeof saved.credentialFile !== 'string') throw new Error('连接设置无效');
+        this.config = {...saved,...Object.fromEntries(Object.entries(config).filter(([,v])=>v!==undefined))};
+      } catch (error: any) { if (error.code !== 'ENOENT') throw error; }
+    }
+    this.endpoint = new URL(this.config.endpoint || 'http://127.0.0.1:9360');
     if (this.endpoint.protocol !== 'http:' || this.endpoint.hostname !== '127.0.0.1' || this.endpoint.username || this.endpoint.password || this.endpoint.pathname !== '/' || this.endpoint.search || this.endpoint.hash)
       throw new Error('工坊地址必须是 http://127.0.0.1:<port>');
   }
