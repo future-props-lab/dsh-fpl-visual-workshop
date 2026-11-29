@@ -1,3 +1,4 @@
+import { outputMediaClient } from './output-media.mjs';
 import { readFileSync, lstatSync } from 'node:fs';
 import { readFile, lstat } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -40,6 +41,13 @@ export class WorkshopClient {
   async privateFile(file: string) {
     const stat = await lstat(file);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.mode & 0o077) throw new Error('凭据文件必须仅所有者可读');
+  }
+  media = outputMediaClient(this.request.bind(this),this.content.bind(this));
+  async content(path: {project_id:string;node_id:string;output_id:string}, signal: AbortSignal, range?: string) {
+    const {token} = await this.credentials();
+    const parts = [path.project_id,path.node_id,path.output_id].map(value=>encodeURIComponent(value));
+    const url = new URL(`/v1/visual-workshop/projects/${parts[0]}/nodes/${parts[1]}/outputs/${parts[2]}/content`, this.endpoint);
+    return fetch(url, {headers:{Authorization:'Bearer ' + token, ...(range ? {Range:range} : {})}, redirect:'error', signal});
   }
   async request(method: string, path: string, args: any, signal: AbortSignal, binary = false): Promise<any> {
     signal.throwIfAborted();

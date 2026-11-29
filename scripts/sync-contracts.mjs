@@ -1,10 +1,14 @@
 /** Consume only the provider's published HTTP contract and curated tool declarations. */
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const provider = resolve(process.argv[2] || '../visual-workshop');
+const provider = resolve(process.argv.slice(2).find(arg=>arg!=='--') || '../visual-workshop');
 const read = async path => JSON.parse(await readFile(resolve(provider, path), 'utf8'));
 const rows = await read('src/native-tools.json');
 const spec = await read('contracts/source-openapi.json');
+const media = await read('contracts/agent-preview-openapi.json');
+await writeFile('src/media-contract.json', JSON.stringify(media,null,2) + '\n');
+await writeFile('src/output-media.mjs', await readFile(resolve(provider,'src/output-media.mjs'),'utf8'));
+await writeFile('src/output-media.d.mts', await readFile(resolve(provider,'src/output-media.d.mts'),'utf8'));
 const definitions = spec.components.schemas;
 function bundled(schema) {
   const defs = {};

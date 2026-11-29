@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { createHash, randomUUID } from 'node:crypto';
-export interface Binding { project_id: string; node_id?: string; tasks: string[] }
+export interface Binding { project_id: string; node_id?: string; tasks: string[]; displayed_outputs?: string[] }
 export class Bindings {
   constructor(readonly directory = join(homedir(), 'Library/Application Support/DSH-FPL-Runtime/connectors/visual-bindings')) {}
   file(session: string, identity: string) {
