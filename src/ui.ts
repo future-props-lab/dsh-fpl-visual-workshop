@@ -1,3 +1,4 @@
+import {installPanel} from './panel-ui.js';
 import { createElement as h, useEffect, useRef, useState } from 'react';
 import { ApprovalCard, approvalDefinition } from './approval-ui.js';
 export { registerApprovalFieldEditor } from './approval-ui.js';
@@ -58,6 +59,7 @@ export function WorkCard({node,sessionId,resolveImage,renderFactorySlot}:any) {
     value.remaining>extra?h('button',{onClick:()=>setExtra(Math.min(extra+4,value.remaining))},`查看更多候选（剩余 ${value.remaining-extra} 个）`):null);
 }
 export function apply(ctx:any) {
+  installPanel(ctx);
   ctx.effect(()=>ctx.uiConversation.events.register(approvalDefinition));
   ctx.slots.inject('conversation.chat.node',()=>ctx.slots.register({name:'conversation.chat.node',key:'fpl-visual-approval'},ApprovalCard));
   ctx.effect(()=>ctx.uiConversation.events.register(visualDefinition));

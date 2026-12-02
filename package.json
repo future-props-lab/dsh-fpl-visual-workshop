@@ -1,7 +1,7 @@
 {
-  "name": "@dsh-plugin-fpl/dsh-fpl-visual-workshop",
-  "version": "0.3.1",
-  "description": "DeepSeek Harness agent connector for a running local FPL Visual Workshop",
+  "name": "@dsh-plugin-fpl/dsh-fpl",
+  "version": "0.4.0",
+  "description": "FPL workshops connector for DeepSeek Harness; currently includes the Visual Workshop adapter",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -22,7 +22,8 @@
     "test": "pnpm build && node --test tests/*.test.mjs",
     "contracts:sync": "node scripts/sync-contracts.mjs",
     "prepack": "pnpm build",
-    "configure": "node scripts/configure.mjs"
+    "configure": "node scripts/configure.mjs",
+    "dev": "node scripts/watch.mjs"
   },
   "dsh": {
     "bundle": {
@@ -33,7 +34,9 @@
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-chat",
-        "@deepseek-ai/dsh-client-ui-attachment"
+        "@deepseek-ai/dsh-client-ui-attachment",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
       ]
     }
   },
@@ -63,6 +66,7 @@
     "@types/react": "^18.3.0",
     "esbuild": "^0.27.0",
     "jsdom": "26.1.0",
+    "lucide-react": "0.468.0",
     "react": "^18.2.0",
     "react-dom": "18.3.1",
     "typescript": "^5.9.0"

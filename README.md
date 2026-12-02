@@ -1,6 +1,18 @@
-# DSH FPL Visual Workshop
+# FPL 工坊 · DSH FPL
 
-An experimental DeepSeek Harness connector for a running local Visual Workshop. It binds a conversation to a project, calls the workshop's public editing and generation APIs, displays images and playable videos inline in the main conversation, and selects an output on the workshop canvas.
+FPL's DeepSeek Harness integration, with the package name `@dsh-plugin-fpl/dsh-fpl` and the local project name `dsh-fpl`. It is intended to connect FPL workshops through their public interfaces, while each application retains its own editing UI, projects and business state.
+
+The current implementation includes the **Visual Workshop adapter** and a standalone **FPL 工坊** sidebar panel with collaboration, workshops and settings tabs. Collaboration embeds DSH's native Conversation content and Composer. The panel reads real projects and image/video model options from the connected workshop, retains connector execution preferences, and uses existing approval and media cards for tools. The shell follows the installed broker plugin's header geometry and DSH theme tokens; line icons are provided by lucide-react.
+
+Current limits: detection reads the existing Visual Workshop connection locator; discovery of all installed apps, application text-model selection, application-side shared preference editing, and cross-workshop orchestration are still pending. Text planning uses the current DSH conversation model. Preferences currently live in the connector's private runtime, and tasks can override them.
+
+## Rename and compatibility — 0.4.0
+
+The former package was `@dsh-plugin-fpl/dsh-fpl-visual-workshop`. Disable it (and any older `@dsh-plugin-fpl/dsh-visual-workshop` connector) before installing the new package; this is a new package identity, not an automatic in-place upgrade. Simultaneous activation is rejected to prevent duplicate tools.
+
+Existing `fpl_visual_*` tool names, media/approval events and routes, the `visual-workshop` application ID, `fpl-visual-workshop` Skill, private connection locator and session-binding directory are unchanged. The saved endpoint, credentials and bindings remain usable. The rename does not migrate project data, start services or install a new desktop plugin.
+
+The GitHub repository currently remains at [future-props-lab/dsh-fpl-visual-workshop](https://github.com/future-props-lab/dsh-fpl-visual-workshop); the package repository URL intentionally continues to point to that existing source until the remote repository is renamed.
 
 ## Requirements
 
@@ -56,3 +68,18 @@ Then in this connector checkout run `pnpm configure -- --endpoint http://127.0.0
 The provider publishes `./output-media`, a typed adapter around caller-owned authenticated transport, with `describe`, `preview`, and streaming `content` methods. `contracts:sync` synchronizes its source, declarations and media OpenAPI. DSH uses authenticated owner-only Connection routes; video tickets expire after ten minutes and are renewed when a history card mounts or the user reloads it. Workshop credentials never enter result metadata or playback URLs. Browser codec support determines playable video formats; MP4/H.264 is verified.
 
 Videos use one bounded native player with the attachment as its poster, rather than displaying the poster again as a separate image. Media cards have a 640px maximum width; video stages are capped at 560px wide and `min(320px, 45vh)` high with contained framing. Images retain the official gallery/lightbox. Failed video loads offer a retry without resubmitting generation.
+
+
+## Desktop linked development
+
+Build once with `pnpm build`, then keep `pnpm dev` running in this directory. The watcher polls source fingerprints every 500 ms, serializes builds, and keeps the process available after a build failure. Publish only successful complete outputs; unchanged artifacts retain their modification time so UI edits do not restart Host tools.
+
+The Desktop plugin manager accepts `link:/absolute/path/to/dsh-fpl`. Keep the former connector disabled. Run `node scripts/prepare-dev.mjs` and link the sibling `dev` package to enable a narrow Host watch root for this checkout. The generated dev patch is machine-specific and ignored by Git. Disable the development bundle to remove that watch override. Client updates use DSH's artifact HMR; Host updates dispose and reload the plugin. A pending approval invalidated by a Host reload requires a fresh confirmation; existing application tasks must be queried by their retained IDs.
+
+This workspace's `scripts/desktop-plugin.mjs` uses the public desktop management API from the runtime extracted by `scripts/desktop_harness_runtime.py` in the parent workspace. It does not use the ordinary npm CLI for the reserved desktop profile. The already installed app's existing profile, sessions and connection identity are retained.
+
+### 从桌面应用引用对象
+
+协作页的“唤醒应用”前置已运行的视觉工坊桌面窗口；项目列表的“在应用中打开”在该窗口定位项目。输入框旁“从应用选取”启动工坊原有选择器，点击节点/素材对象后将稳定对象引用加入 DSH 原生草稿。引用可移除，不自动发送；输入框忙时保留结果，支持稍后加入。退出会话会取消选取。
+
+需要支持 `/v1/visual-workshop/interaction` 的视觉工坊服务与工作区热开发桌面外壳；初次升级外壳需重开桌面进程。未运行桌面不回退打开浏览器。当前不包含桌面冷启动及其他工坊的选择器适配。

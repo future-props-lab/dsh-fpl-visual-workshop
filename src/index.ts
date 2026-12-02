@@ -1,3 +1,4 @@
+import {Preferences,installPanelTransport} from './panel.js';
 import { installMedia } from './media.js';
 import { MutationApprovals } from './approvals.js';
 import Schema from '@deepseek-ai/schemastery';
@@ -6,7 +7,8 @@ import { hostSchema } from './schema.js';
 import { readFileSync } from 'node:fs';
 import { WorkshopClient, type Config as Options } from './client.js';
 import { Bindings } from './bindings.js';
-export const name = 'dsh-fpl-visual-workshop';
+export const name = 'dsh-fpl';
+const metadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 export const inject = ['tools', 'attachments'];
 export const Config = Schema.object({
   endpoint: Schema.string().description('本地工坊地址；留空使用连接设置或 9360'),
@@ -21,6 +23,8 @@ const previewPath = '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/o
 export function apply(ctx: any, options: Options = {}) {
   const client = new WorkshopClient(options), bindings = new Bindings(options.bindingDirectory);
   installMedia(ctx, client, bindings);
+  const preferences=new Preferences(options.bindingDirectory ? options.bindingDirectory+'/preferences' : undefined);
+  installPanelTransport(ctx,client,preferences);
   const approvals = new MutationApprovals(ctx, client, bindings, specs.find((s:any)=>s.name==='fpl_visual_get_canvas').outputSchema);
   const Ajv = (AjvModule as any).default || AjvModule;
   const ajv = new Ajv({ strict: false, validateFormats: false });
@@ -28,6 +32,7 @@ export function apply(ctx: any, options: Options = {}) {
     {name:'fpl_visual_bind_project', title:'绑定视觉项目', inputSchema:object({project_id:id,node_id:id},['project_id'])},
     {name:'fpl_visual_binding', title:'读取当前项目与任务', inputSchema:object({})},
     {name:'fpl_visual_preview_output', title:'展示图片或视频候选', inputSchema:object({node_id:id,output_id:id},['node_id','output_id'])},
+    {name:'fpl_visual_preferences',title:'读取视觉工坊执行偏好',inputSchema:object({})},
   ];
   for (const spec of [...specs, ...localSpecs]) if (ctx.tools.get(spec.name)) throw new Error('检测到已有视觉工坊工具，请先停用旧连接器：' + spec.name);
   const register = (spec: any, run: (args: any, exec: any) => Promise<any>) => {
@@ -40,6 +45,11 @@ export function apply(ctx: any, options: Options = {}) {
       presentResult: (_args: any, result: any) => ({card:'generic', title:spec.title, content:result.meta?.preview_attachment ? [{type:'image',attachment:result.meta.preview_attachment}] : undefined}),
       async execute(args: any, exec: any) {
         exec.signal.throwIfAborted();
+        if(spec.name==='fpl_visual_generate' && !args.body?.model_id && args.body?.kind){
+          const {identity}=await client.credentials();
+          const pref=await preferences.read(identity);
+          if(pref[args.body.kind])args={...args,body:{...args.body,model_id:pref[args.body.kind]}};
+        }
         if (!validate(args)) throw new Error('参数不符合工坊接口：' + ajv.errorsText(validate.errors));
         const execute = async (approved:any) => {
           const value = await run(approved, exec);
@@ -121,7 +131,9 @@ export function apply(ctx: any, options: Options = {}) {
     return {preview_attachment:item.attachment,visual_workshop:{title:'输出预览',items:[item]},open_url};
   }
 
-  const dashboard = ctx.inject(['dshCore'], (scope: any) => scope.effect(() => scope.dshCore.registerApplication({id:'visual-workshop',name:'视觉创作工坊',tools:[],dashboard:{category:'visual',description:'连接本地工坊进行视觉创作',package_name:'@dsh-plugin-fpl/dsh-fpl-visual-workshop',version:'0.2.1',icon:'image',url:new URL('/apps/visual-workshop',client.endpoint).href}})));
+  register(localSpecs[3],async()=>{const {identity}=await client.credentials();return preferences.read(identity);});
+
+  const dashboard = ctx.inject(['dshCore'], (scope: any) => scope.effect(() => scope.dshCore.registerApplication({id:'visual-workshop',name:'视觉创作工坊',tools:[],dashboard:{category:'visual',description:'FPL 工坊插件的视觉创作适配器',package_name:metadata.name,version:metadata.version,icon:'image',url:new URL('/apps/visual-workshop',client.endpoint).href}})));
   ctx.effect(() => () => dashboard.dispose());
   const skill = ctx.inject(['skills'], (scope: any) => scope.effect(() => scope.skills.register({name:'fpl-visual-workshop',description:'连接工坊、生成图片、查看候选并写回画布',source:'bundled',provider:name,content:readFileSync(new URL('./workflow.md',import.meta.url),'utf8')})));
   ctx.effect(() => () => skill.dispose());

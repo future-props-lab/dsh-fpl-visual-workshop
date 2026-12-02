@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓库维护 DSH 视觉工坊连接器、操作 Skill 和结果展示；业务状态由 visual-workshop 持有。
+本仓库维护 FPL 工坊的 DSH 通用连接层、操作 Skill 和结果展示；各工坊持有自己的业务状态。当前实现包含视觉工坊适配器，自动发现与跨工坊协作仍在设计中。
 
 - 只通过提供方公开接口与包集成，不读取业务数据库或私有源码。契约更新运行 `pnpm contracts:sync -- /path/to/visual-workshop`。
 - 默认在 main 工作，保留已有改动；提交、推送和公开发布按用户授权执行。

@@ -22,8 +22,9 @@ test('authenticated media tickets bind session/output, forward Range and reject 
 test('client media records use real toolCallId and remain outside collapsed tool groups',async()=>{
  const {readFile}=await import('node:fs/promises');
  const {runInNewContext}=await import('node:vm');
+ const React=await import('react');
  let client;
- runInNewContext(await readFile(new URL('../lib/client.js',import.meta.url),'utf8'),{window:{__ModuleLoader__:{load:entry=>{client=entry.factory(()=>({createElement(){},useEffect(){},useState(){}}));}}}});
+ runInNewContext(await readFile(new URL('../lib/client.js',import.meta.url),'utf8'),{window:{__ModuleLoader__:{load:entry=>{client=entry.factory(()=>React);}}}});
  const event={type:'tool/result',seq:5,data:{message:{toolCallId:'call-1'},meta:{visual_workshop:{title:'preview',items:[]}}}};
  const match=client.visualDefinition.match(event);assert.equal(match.id,'call-1');
  const start={event,location:{kind:'step'}};

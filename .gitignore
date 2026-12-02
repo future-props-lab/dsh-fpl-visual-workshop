@@ -4,3 +4,6 @@ lib/
 .runtime/
 *.tgz
 .DS_Store
+
+# Machine-specific desktop development watch root
+dev/cordis.patch.yml

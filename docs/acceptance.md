@@ -58,3 +58,47 @@ Native screenshots and accessibility controls were inspected through CUA in the 
 A real `fpl_visual_edit_canvas` call proposed a synthetic text node but remained pending at the approval gate. Editing its name updated the impact summary. Switching text to image adapted the fields while retaining the edited name and coordinates. Rejecting showed “已拒绝” with disabled controls and returned “你已拒绝，未执行操作”. A subsequent fresh read confirmed revision 365, 18 nodes and no `node-approval-ui-check-1`. No workshop mutation or generation was approved.
 
 Approval functional checks passed for this edit/type-switch/reject path, but visual acceptance remains open: redundant nested headings and optional-field sections make a minimal card taller than the visible conversation area; rejecting also restores the original proposal fields instead of retaining the locally edited values. See `design-qa.md`. Real desktop approve/write, narrow/light-theme states and image lightbox were not exercised in this follow-up.
+
+
+## 2026-12-02 — dsh-fpl 0.4.0 rename
+
+The local repository path is now `dsh-fpl`, and the package identity is `@dsh-plugin-fpl/dsh-fpl`. Package, Cordis patch and browser module-loader identities were checked against the extracted tarball. Existing visual tool names, application ID, approval/media events and connection storage remain unchanged. The remote repository still uses its previous name.
+
+Passed: `pnpm typecheck`, all 23 tests in `pnpm test`, tarball packing, and the packed-plugin native Harness 0.2.2-rc.5 approval acceptance (`tests/harness-approvals.mjs`). The isolated synthetic provider received zero writes after rejection and exactly one write with the edited title after approval. Evidence is in `.local/rename/`; no paid model or real project was used. Workspace structure validation also passed.
+
+Not covered: installation into the daily desktop profile, automatic replacement of the former package, app discovery, universal sidebar UI, shared configuration or cross-workshop execution. Those UI and orchestration capabilities remain design work. No npm publication or GitHub rename was performed.
+
+## 2026-12-02 — linked desktop development and panel
+
+Added the FPL sidebar entry, collaboration/workshops/settings panel, embedded native Conversation content and Composer, authenticated project/model reads, revision-checked connector preferences, and a native tool for reading those preferences. A polling build watcher publishes complete successful outputs and preserves unchanged artifact timestamps. The installed Desktop's public management API linked both the plugin and the local development HMR patch; the previous connector remains disabled. The existing private connection locator was repaired after the repository move, and authenticated project reads succeeded.
+
+Passed: TypeScript, all 25 tests, actual packed-plugin approval acceptance in isolated rc.5 Harness, and workspace structure check. Native Desktop accessibility inspection confirmed the standalone entry, all three tabs, native composer/model picker, real project list and settings controls. Subsequent source changes appeared in the running panel. The visual shell now follows the reference broker's DSH color tokens, 52px header row, centered segmented navigation, type scale and line icons. Native screenshots returned stale frames, so pixel-level visual acceptance remains unverified.
+
+Remaining scope: generic installed-app discovery, application-side shared preferences and text-model selection, paired before/after media UI, and cross-workshop execution are not implemented. Preferences currently belong to this connector; its image/video choices are read from the workshop's live public catalog. No paid generation or production project mutation was submitted during Desktop verification. The existing mutation approval and media tool workflows remain covered by tests.
+
+
+## 2026-12-02 — compact layout and custom model picker
+
+Normalized the sidebar icon to a fixed 16px box and shared line weight, reduced project rows to 52px, translated project types, added project search, and constrained the settings form width. Replaced panel native selects with a styled searchable listbox supporting selected marks, arrow keys, Enter, Escape, Tab and outside dismissal. Type checking and the existing 25 tests passed; a new focused picker interaction test also passed. The real frontend components were rendered with explicit sample data in a local browser, where both the expanded picker and compact project list were inspected. Native app interaction returned noWindowsAvailable / invalidUIElement during this round, so these visual checks were component previews rather than a new native desktop acceptance.
+
+## 2026-12-02 — horizontal object references
+
+FPL collaboration now projects native workshop quotes into a single horizontal rail above the native text editor. Titles truncate with full text on hover; removal delegates to the original quote control. Native quotes remain the only draft/serialization source and are restored visually when the rail unmounts. Other conversations and unknown quote markup keep their original presentation.
+
+The 4px scroll thumb is absolutely overlaid on the rail, present only with actual horizontal overflow, and visible on hover, keyboard focus or active scrolling. ResizeObserver updates overflow after width/content changes. Trackpad scrolling, vertical-wheel translation at scrollable positions, keyboard and thumb dragging are supported. No scrollbar row is reserved.
+
+Passed: typecheck, all 31 tests, and actual packed-plugin isolated Harness acceptance (rejection made zero writes; approval made one edited synthetic write). The browser preview used the real component with explicit sample data: 990px viewport / 1528px scroll width, thumb opacity 0 at rest, absolute positioning, scrollLeft 538 after End, and composer height unchanged at 220px. Removing references down to three removed the scrollbar and preserved the message text and height. Native Desktop accessibility inspection confirmed the new reference rail, both pre-existing quotes, individual remove buttons, and the separate native text field after refreshing the official development link. Native screenshot/AX refresh was inconsistent, so detailed pixel and pointer-scroll acceptance used the component browser preview, not a reliable fresh desktop screenshot. No real generation or project write was performed.
+
+Compatibility limit: rc.5 exposes quote insertion but not a public external quote-render/removal slot. The presentation adapter uses the distributed composer's semantic DOM markers (`data-composer-quote`, `data-quote-preview-text`, native remove button); it does not read Lexical internals, rewrite stored drafts or move editor nodes. If the expected markup is absent, the original quote remains visible. This adapter must be rechecked when upgrading DSH.
+
+## 2026-12-02 — panel window drag region
+
+The FPL header reserved the macOS titlebar clearance but omitted DSH's `data-window-drag` ownership marker. With the sidebar collapsed, the custom panel therefore supplied no window drag row. The shared header now declares that marker; its segmented navigation declares `data-window-drag-exclude` so the whole control cluster remains interactive. This applies to all three FPL tabs and uses the installed Harness window-region contract.
+
+Passed: `pnpm typecheck`, all 31 tests in `pnpm test`, and the newly packed plugin's real isolated rc.5 Harness approval acceptance (zero writes after rejection, one edited synthetic write after approval). The tests required an unsandboxed run for their loopback fixtures; sandboxed runs crashed in Node's native callback scope. Evidence: `.local/window-drag/report.json`. The built client contains both window-region markers. Native AX and screenshots were readable, but pointer actions returned `noWindowsAvailable`, so actual window movement and post-fix navigation clicks remain unverified.
+
+## Selected-object thumbnails (2026-12-02)
+
+The reference rail reads expanded references from the public session `useInput` draft selector, including restored quotes, and resolves exact object IDs through an owner-only preview proxy. The provider's additive node-preview endpoint mirrors saved canvas media: current image/video, then image/video generation references. Text, missing media, offline reads and image decoding failures retain the type icon. Previews use bounded JPEG responses and local object URLs that are revoked on removal/session teardown; no provider tokens or arbitrary media URLs enter the composer. The 38px preview retains the 54px single-row card and overlay scrollbar.
+
+Validated: 33 connector tests, TypeScript checking, 4 provider preview tests (including cross-owner denial), and browser rendering of six 38px sample thumbnails in the actual component. Real authenticated image-output read returned a valid JPEG. The actual packed-plugin isolated Harness acceptance passed. After an idle-checked backend reload that retained the desktop window, the selected video node with no output returned its real reference-image JPEG (97,024 bytes). Desktop development link refreshed. Native AX/screenshots were inconsistent and did not establish a final loaded-thumbnail screenshot; browser component evidence and real authenticated provider reads are separate checks, not a claim of native visual acceptance.

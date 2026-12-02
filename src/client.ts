@@ -68,7 +68,8 @@ export class WorkshopClient {
       const error = new Error(typeof detail === 'string' ? detail : detail?.message || problem?.message || '工坊请求失败：' + response.status);
       Object.assign(error, { code: detail?.code || problem?.code || 'FPL_HTTP_' + response.status }); throw error;
     }
-    if (!binary) return response.status === 204 ? { ok: true } : response.json();
+    if (response.status === 204) return binary ? null : { ok: true };
+    if (!binary) return response.json();
     if (!(response.headers.get('content-type') || '').startsWith('image/jpeg')) throw new Error('工坊未返回受限图片预览');
     const chunks: Uint8Array[] = []; let length = 0;
     for await (const chunk of response.body as any) { length += chunk.byteLength; if (length > 8 * 1024 * 1024) { await response.body?.cancel().catch(() => {}); throw new Error('预览过大'); } chunks.push(chunk); }
