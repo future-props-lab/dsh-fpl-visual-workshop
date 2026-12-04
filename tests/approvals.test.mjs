@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {MutationApprovals} from '../lib/approvals.js';
 import {editorSchema,resolveSchema,variantsOf} from '../lib/approval-schema.js';
-const specs=JSON.parse(await readFile(new URL('../src/tools.json',import.meta.url),'utf8'));
+const specs=JSON.parse(await readFile(new URL(import.meta.resolve('@dsh-plugin-fpl/dsh-visual-workshop/enhanced/tools.json')),'utf8'));
 const canvasSchema=specs.find(s=>s.name==='fpl_visual_get_canvas').outputSchema;
 const spec=specs.find(s=>s.name==='fpl_visual_edit_canvas');
 const args=()=>({path:{project_id:'p1'},body:{expected_revision:1,request_id:'agent-key',operations:[{action:'insert',entity:'node',id:'n1',value:{id:'n1',kind:'text',title:'Initial',position:{x:0,y:0},text:'Hello'}}]}});

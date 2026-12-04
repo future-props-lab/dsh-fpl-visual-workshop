@@ -16,7 +16,7 @@ const directory=await mkdtemp(new URL('../.local/ui-test-',import.meta.url));
 await build({entryPoints:[new URL('../src/approval-ui.ts',import.meta.url).pathname],outfile:directory+'/ui.mjs',bundle:true,packages:'external',platform:'node',format:'esm'});
 const {ApprovalCard,SchemaField}=await import(pathToFileURL(directory+'/ui.mjs').href);
 after(async()=>{dom.window.close();await rm(directory,{recursive:true,force:true});});
-const specs=JSON.parse(await readFile(new URL('../src/tools.json',import.meta.url),'utf8'));
+const specs=JSON.parse(await readFile(new URL(import.meta.resolve('@dsh-plugin-fpl/dsh-visual-workshop/enhanced/tools.json')),'utf8'));
 const spec=specs.find(s=>s.name==='fpl_visual_edit_canvas'),canvasSchema=specs.find(s=>s.name==='fpl_visual_get_canvas').outputSchema;
 function proposal() {
  const args={path:{project_id:'p1'},body:{expected_revision:1,request_id:'r1',operations:[{action:'insert',entity:'node',id:'n1',value:{id:'n1',kind:'image',title:'森林远景',position:{x:0,y:0},generation_draft:{prompt:'清晨森林'}}}]}};
