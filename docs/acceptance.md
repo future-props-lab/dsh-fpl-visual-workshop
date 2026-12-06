@@ -39,7 +39,7 @@ TypeScript checking and 19 tests pass. The added Host tests cover mandatory gati
 
 The packed plugin was loaded into an isolated Harness 0.2.2-rc.5 profile. Its real native tool pipeline emitted durable approval start/update events and resumed after a decision through the real transport-independent Connection handler. Rejecting produced zero synthetic provider writes; approving produced exactly one write with the edited title. The fixture was an in-memory synthetic provider, not the real workshop; no paid model or real project mutation was involved. The run started no DSH web server. Reproduction driver: `tests/harness-approvals.mjs`; it expects `VISUAL_PACKED_CONNECTOR`, `VISUAL_APPROVAL_FIXTURE`, and `VISUAL_REPORT` inside an isolated `DSH_HOME` profile with the native tool executor and Connection service.
 
-Not yet verified: desktop card rendering, normal desktop plugin-manager upgrade, viewport/theme matrix, and mutation approval against a real provider. Desktop computer-control attachment failed twice with `unknown or expired node_repl continuation`. The user's installed 0.2.1 plugin was not upgraded in this task. `design-qa.md` records visual acceptance as blocked; the generated design reference is not implementation evidence.
+Not yet verified: desktop card rendering, normal desktop plugin-manager upgrade, viewport/theme matrix, and mutation approval against a real provider. Desktop computer-control attachment failed twice with `unknown or expired node_repl continuation`. The user's installed 0.2.1 plugin was not upgraded in this task. `.agent-workbench/verification/design-qa.md` records visual acceptance as blocked; the generated design reference is not implementation evidence.
 
 ## Media layout correction — 0.3.1
 
@@ -57,7 +57,7 @@ Native screenshots and accessibility controls were inspected through CUA in the 
 
 A real `fpl_visual_edit_canvas` call proposed a synthetic text node but remained pending at the approval gate. Editing its name updated the impact summary. Switching text to image adapted the fields while retaining the edited name and coordinates. Rejecting showed “已拒绝” with disabled controls and returned “你已拒绝，未执行操作”. A subsequent fresh read confirmed revision 365, 18 nodes and no `node-approval-ui-check-1`. No workshop mutation or generation was approved.
 
-Approval functional checks passed for this edit/type-switch/reject path, but visual acceptance remains open: redundant nested headings and optional-field sections make a minimal card taller than the visible conversation area; rejecting also restores the original proposal fields instead of retaining the locally edited values. See `design-qa.md`. Real desktop approve/write, narrow/light-theme states and image lightbox were not exercised in this follow-up.
+Approval functional checks passed for this edit/type-switch/reject path, but visual acceptance remains open: redundant nested headings and optional-field sections make a minimal card taller than the visible conversation area; rejecting also restores the original proposal fields instead of retaining the locally edited values. See `.agent-workbench/verification/design-qa.md`. Real desktop approve/write, narrow/light-theme states and image lightbox were not exercised in this follow-up.
 
 
 ## 2026-12-02 — dsh-fpl 0.4.0 rename
