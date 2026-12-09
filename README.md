@@ -17,4 +17,4 @@
 
 实现、契约生成和增强交互构建都在视觉应用仓库；此项目的 `src/*.ts` 仅重导出公开 `enhanced/*` 出口。`contracts:sync` 将命令交给视觉应用生成器，避免覆盖兼容外观或恢复第二份实现。
 
-本项目保留回归测试和兼容构建入口。运行 `pnpm typecheck`、`pnpm test`，再用隔离 Harness 验证实际包。已有详细行为记录位于 [验收说明](docs/acceptance.md)。
+本项目保留回归测试和兼容构建入口。运行 `pnpm typecheck`、`pnpm test`，再用隔离 Harness 验证实际包。已有详细行为记录位于 [验收说明](.agent-workbench/verification/acceptance.md)。

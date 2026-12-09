@@ -2,10 +2,8 @@
 
 本仓库维护旧 DSH FPL 包的兼容外观；视觉连接器实现、契约和增强交互由视觉应用仓库维护。兼容层只使用该应用的公开包出口，不恢复第二份业务连接实现。
 
-- 只通过提供方公开接口与包集成，不读取业务数据库或私有源码。契约更新运行 `pnpm contracts:sync -- /path/to/visual-workshop`。
-- 默认在 main 工作，保留已有改动；提交、推送和公开发布按用户授权执行。
-- 默认只连接已运行服务。卸载插件不停止工坊；结果未知时查询原任务，不自动重新生成。
-- 修改前读取 revision，冲突时保留用户编辑；凭据不得进入会话或发布包。
-- 验证运行 `pnpm typecheck`、`pnpm test` 和实际插件包隔离 Harness 验收；未覆盖的验收明确记录。
+按任务读取[约束索引](.agent-workbench/rules/index.md)。
 
-- 目录与开发管理材料见[目录导航](.agent-workbench/structure.md)。
+## Agent Workbench
+
+执行任务前读取 [Agent Workbench Skill](.agent-workbench/skills/agent-workbench/SKILL.md)，按其中流程读取项目约束，并留档重要修改与实际验证结果。
