@@ -1,9 +1,8 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile,mkdtemp,rm,mkdir} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
+import {readFile} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
-import {build} from 'esbuild';
+import {loadUI} from './load-ui.mjs';
 import {editorSchema,resolveSchema} from '../lib/approval-schema.js';
 
 const dom=new JSDOM('<!doctype html><div id="root"></div>',{url:'http://dsh/'});
@@ -11,11 +10,8 @@ Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLEle
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 const {createElement:h,act}=await import('react');
 const {createRoot}=await import('react-dom/client');
-await mkdir(new URL('../.local/',import.meta.url),{recursive:true});
-const directory=await mkdtemp(new URL('../.local/ui-test-',import.meta.url));
-await build({entryPoints:[new URL('../src/approval-ui.ts',import.meta.url).pathname],outfile:directory+'/ui.mjs',bundle:true,packages:'external',platform:'node',format:'esm'});
-const {ApprovalCard,SchemaField}=await import(pathToFileURL(directory+'/ui.mjs').href);
-after(async()=>{dom.window.close();await rm(directory,{recursive:true,force:true});});
+const {ApprovalCard,SchemaField}=await loadUI('approval-ui');
+after(()=>dom.window.close());
 const specs=JSON.parse(await readFile(new URL(import.meta.resolve('@dsh-plugin-fpl/dsh-visual-workshop/enhanced/tools.json')),'utf8'));
 const spec=specs.find(s=>s.name==='fpl_visual_edit_canvas'),canvasSchema=specs.find(s=>s.name==='fpl_visual_get_canvas').outputSchema;
 function proposal() {

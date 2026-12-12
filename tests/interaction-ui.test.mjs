@@ -1,17 +1,13 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,rm} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
-import {build} from 'esbuild';
+import {loadUI} from './load-ui.mjs';
 const dom=new JSDOM('<div id="root"></div>',{url:'http://dsh/'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true});
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 const {createElement:h,act}=await import('react');const {createRoot}=await import('react-dom/client');
-await mkdir(new URL('../.local/',import.meta.url),{recursive:true});const dir=await mkdtemp(new URL('../.local/interaction-test-',import.meta.url));
-await build({entryPoints:[new URL('../src/interaction-ui.ts',import.meta.url).pathname],outfile:dir+'/ui.mjs',bundle:true,packages:'external',platform:'node',format:'esm'});
-const {ApplicationPicker,WorkshopConversation}=await import(pathToFileURL(dir+'/ui.mjs').href);
-after(async()=>{dom.window.close();await rm(dir,{recursive:true,force:true});});
+const {ApplicationPicker,WorkshopConversation}=await loadUI('interaction-ui');
+after(()=>dom.window.close());
 test('selection becomes a removable native quote, preserving the existing draft and requiring explicit send',async()=>{
  const root=createRoot(document.getElementById('root'));const quotes=[];let persisted=0,allow=false;
  const reference={name:'镜头一',value:'图像',target:{project_resource:'visual',project_id:'p1',element_kind:'node',element_id:'n1',unsaved:true}};

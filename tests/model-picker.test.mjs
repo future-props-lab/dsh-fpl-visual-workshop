@@ -1,17 +1,13 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,rm} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
-import {build} from 'esbuild';
+import {loadUI} from './load-ui.mjs';
 const dom=new JSDOM('<div id="root"></div><button id="outside">outside</button>',{url:'http://dsh/'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true});
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 const {createElement:h,act}=await import('react');const {createRoot}=await import('react-dom/client');
-await mkdir(new URL('../.local/',import.meta.url),{recursive:true});const dir=await mkdtemp(new URL('../.local/picker-test-',import.meta.url));
-await build({entryPoints:[new URL('../src/model-picker.ts',import.meta.url).pathname],outfile:dir+'/picker.mjs',bundle:true,packages:'external',platform:'node',format:'esm'});
-const {ModelPicker}=await import(pathToFileURL(dir+'/picker.mjs').href);
-after(async()=>{dom.window.close();await rm(dir,{recursive:true,force:true});});
+const {ModelPicker}=await loadUI('model-picker');
+after(()=>dom.window.close());
 test('styled model picker searches, selects by keyboard, and closes with Escape or outside click',async()=>{
  const root=createRoot(document.getElementById('root'));const changes=[];
  await act(()=>root.render(h(ModelPicker,{label:'图像默认模型',value:'',options:[{value:'',label:'生成时选择'},{value:'image-a',label:'插画模型 A'},{value:'image-b',label:'照片模型 B'}],onChange:v=>changes.push(v)})));

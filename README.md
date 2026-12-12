@@ -17,4 +17,14 @@
 
 实现、契约生成和增强交互构建都在视觉应用仓库；此项目的 `src/*.ts` 仅重导出公开 `enhanced/*` 出口。`contracts:sync` 将命令交给视觉应用生成器，避免覆盖兼容外观或恢复第二份实现。
 
-本项目保留回归测试和兼容构建入口。运行 `pnpm typecheck`、`pnpm test`，再用隔离 Harness 验证实际包。已有详细行为记录位于 [验收说明](.agent-workbench/verification/acceptance.md)。
+开发时在同级目录准备 `visual-workshop`，按该仓库说明选好 Core 并安装依赖，先在视觉仓库运行 `pnpm build:connector`。再回到本仓库执行下面的命令。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm peers check
+pnpm peers check --lockfile-only
+pnpm typecheck
+pnpm test
+```
+
+开发链接指向视觉工作树，兼容包读取它的公开出口。更新增强交互后先重新构建视觉连接器。组件测试和浏览器构建使用同一套打包选项，React 由 DSH 宿主提供。运行时仍需满足视觉包和宿主的 peer 版本。发布前另用隔离 Harness 验证实际包。历史行为记录见[验收说明](.agent-workbench/verification/acceptance.md)。

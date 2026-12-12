@@ -1,20 +1,15 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,mkdir} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
-import {build} from 'esbuild';
+import {loadUI} from './load-ui.mjs';
 
 const dom=new JSDOM('<!doctype html><div id="root"></div>',{url:'http://dsh/'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true});
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 const {createElement:h,act}=await import('react');
 const {createRoot}=await import('react-dom/client');
-await mkdir(new URL('../.local/',import.meta.url),{recursive:true});
-const directory=await mkdtemp(new URL('../.local/media-ui-test-',import.meta.url));
-await build({entryPoints:[new URL('../src/ui.ts',import.meta.url).pathname],outfile:directory+'/ui.mjs',bundle:true,packages:'external',platform:'node',format:'esm'});
-const {WorkCard}=await import(pathToFileURL(directory+'/ui.mjs').href);
-after(async()=>{dom.window.close();await rm(directory,{recursive:true,force:true});});
+const {WorkCard}=await loadUI('ui');
+after(()=>dom.window.close());
 const video={project_id:'p1',node_id:'n1',output_id:'o1',kind:'video',attachment:{id:'poster1'},open_url:'http://workshop/canvas'};
 async function mount(items,fetcher=async()=>Response.json({url:'/video-ticket'})) {
  globalThis.fetch=fetcher;

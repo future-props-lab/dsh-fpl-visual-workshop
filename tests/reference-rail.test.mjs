@@ -1,9 +1,7 @@
 import test,{after} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,rm} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
-import {build} from 'esbuild';
+import {loadUI} from './load-ui.mjs';
 const dom=new JSDOM('<section data-composer-card><div id="root"></div><div contenteditable="true" id="editor"></div></section>');
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,MutationObserver:dom.window.MutationObserver,IS_REACT_ACT_ENVIRONMENT:true});
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
@@ -11,16 +9,14 @@ let width=500,content=500,resize;
 Object.defineProperties(dom.window.HTMLElement.prototype,{clientWidth:{get:()=>width},scrollWidth:{get:()=>content}});
 globalThis.ResizeObserver=class{constructor(fn){resize=fn;}observe(){}disconnect(){}};
 const {createElement:h,act}=await import('react');const {createRoot}=await import('react-dom/client');
-await mkdir(new URL('../.local/',import.meta.url),{recursive:true});const dir=await mkdtemp(new URL('../.local/rail-test-',import.meta.url));
-await build({stdin:{contents:"export {ReferenceRail,readReferences,draftReferences} from './src/reference-rail.ts'; export {WorkshopConversation,referenceQuote} from './src/interaction-ui.ts';",resolveDir:new URL('../',import.meta.url).pathname},outfile:dir+'/ui.mjs',bundle:true,packages:'external',platform:'node',format:'esm'});
-const {ReferenceRail,WorkshopConversation,draftReferences,referenceQuote}=await import(pathToFileURL(dir+'/ui.mjs').href);
+const {ReferenceRail,WorkshopConversation,draftReferences,referenceQuote}=await loadUI('reference-rail', 'interaction-ui');
 function quote(label,detail='视觉创作工坊 · node 项目对象'){
  const el=document.createElement('span');el.setAttribute('data-composer-quote','');
  el.innerHTML='<span data-quote-preview data-removable><button aria-label="移除引用">×</button><span data-quote-preview-text><span aria-hidden="true"></span><span></span> <span>图片</span></span></span>';
  const spans=el.querySelector('[data-quote-preview-text]').children;spans[0].textContent=label;spans[1].textContent=detail;
  el.querySelector('button').onclick=()=>el.remove();return el;
 }
-after(async()=>{dom.window.close();await rm(dir,{recursive:true,force:true});});
+after(()=>dom.window.close());
 test('projects only FPL quotes, retains native draft nodes, removes via native control, restores on unmount',async()=>{
  const editor=document.getElementById('editor'),root=createRoot(document.getElementById('root'));
  const native=quote('镜头一'),other=quote('普通引用','普通会话');editor.append('保留我的正文',native,other);
