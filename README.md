@@ -27,4 +27,4 @@ pnpm typecheck
 pnpm test
 ```
 
-开发链接指向视觉工作树，兼容包读取它的公开出口。更新增强交互后先重新构建视觉连接器。组件测试和浏览器构建使用同一套打包选项，React 由 DSH 宿主提供。运行时仍需满足视觉包和宿主的 peer 版本。发布前另用隔离 Harness 验证实际包。历史行为记录见[验收说明](.agent-workbench/verification/acceptance.md)。
+`pnpm-workspace.yaml` 仅在开发时将视觉 peer 解析到相邻工作树。发布清单只声明公开版本范围，兼容包通过视觉插件的公开出口加载实现。更新增强交互后先重新构建视觉连接器。组件测试和浏览器构建使用同一套打包选项，React 由 DSH 宿主提供。运行时仍需满足视觉包和宿主的 peer 版本。发布前另用隔离 Harness 验证实际包。历史行为记录见[验收说明](.agent-workbench/verification/acceptance.md)。

@@ -4,9 +4,16 @@ settings:
   autoInstallPeers: false
   excludeLinksFromLockfile: false
 
+overrides:
+  '@dsh-plugin-fpl/dsh-visual-workshop': link:../visual-workshop
+
 importers:
 
   .:
+    dependencies:
+      '@dsh-plugin-fpl/dsh-visual-workshop':
+        specifier: link:../visual-workshop
+        version: link:../visual-workshop
     devDependencies:
       '@deepseek-ai/dsh-tools':
         specifier: 0.2.2-rc.1
@@ -14,9 +21,6 @@ importers:
       '@deepseek-ai/schemastery':
         specifier: ~3.18.5
         version: 3.18.5
-      '@dsh-plugin-fpl/dsh-visual-workshop':
-        specifier: link:../visual-workshop
-        version: link:../visual-workshop
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
