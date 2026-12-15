@@ -3,3 +3,4 @@ allowBuilds:
   esbuild: true
 overrides:
   '@dsh-plugin-fpl/dsh-visual-workshop': link:../visual-workshop
+  'zod@<4.6.6': '4.6.7'
